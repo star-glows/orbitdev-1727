@@ -1,26 +1,290 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ------------------------------------------------------------------ *
+ * DevSphere design tokens
+ *
+ * Two layers:
+ *  1. primitives  - static values (radii, type scale, shadows, easing)
+ *  2. theme layer - `--ds-*` semantic colours swapped by `data-theme`,
+ *                   mapped into Tailwind via `@theme inline` so utilities
+ *                   such as `bg-surface` / `text-ink-muted` follow the theme.
+ *
+ * Dark is the primary art direction; light is a fully supported peer.
+ * ------------------------------------------------------------------ */
+
+/* Explicit dark variant: `dark:` follows the theme selector, not the OS
+ * preference, so the switcher (dark / light / system) always wins. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* 1. Primitives ---------------------------------------------------- */
+@theme {
+  --radius-control: 0.625rem;
+  --radius-panel: 1rem;
+  --radius-pill: 999px;
+
+  /* Fluid display type for hero headings. */
+  --text-display: clamp(2.5rem, 1.2rem + 4.4vw, 4.5rem);
+  --text-display--line-height: 1.03;
+  --text-display--letter-spacing: -0.032em;
+  --text-display--font-weight: 600;
+
+  --shadow-card:
+    0 1px 2px oklch(0 0 0 / 0.16), 0 12px 32px -16px oklch(0 0 0 / 0.45);
+  --shadow-elevated:
+    0 2px 4px oklch(0 0 0 / 0.18), 0 28px 64px -28px oklch(0 0 0 / 0.6);
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Breathing room for the sticky header + anchor targets. */
+  --spacing-header: 4.5rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* 2. Theme layer --------------------------------------------------- */
+/* Dark is the default so a first paint before the inline theme script
+ * runs is already the intended look. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ds-canvas: oklch(0.15 0.012 264);
+  --ds-canvas-2: oklch(0.18 0.014 264);
+  --ds-surface: oklch(0.19 0.014 264);
+  --ds-elevated: oklch(0.23 0.016 264);
+  --ds-line: oklch(0.3 0.016 264);
+  --ds-line-strong: oklch(0.38 0.018 264);
+  --ds-ink: oklch(0.97 0.005 264);
+  --ds-ink-muted: oklch(0.76 0.012 264);
+  --ds-ink-subtle: oklch(0.65 0.014 264);
+  --ds-accent: oklch(0.74 0.15 285);
+  --ds-accent-hover: oklch(0.8 0.14 285);
+  --ds-accent-soft: oklch(0.74 0.15 285 / 0.16);
+  --ds-accent-ink: oklch(0.17 0.03 285);
+  --ds-ring: oklch(0.82 0.13 285);
+  --ds-success: oklch(0.75 0.16 155);
+  --ds-warning: oklch(0.82 0.15 85);
+  --ds-danger: oklch(0.62 0.2 25);
+  --ds-danger-ink: oklch(0.99 0.01 25);
+  --ds-overlay: oklch(0.12 0.01 264 / 0.72);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+[data-theme="light"] {
+  color-scheme: light;
+
+  --ds-canvas: oklch(0.985 0.003 264);
+  --ds-canvas-2: oklch(0.965 0.005 264);
+  --ds-surface: oklch(1 0 0);
+  --ds-elevated: oklch(0.975 0.004 264);
+  --ds-line: oklch(0.9 0.008 264);
+  --ds-line-strong: oklch(0.82 0.01 264);
+  --ds-ink: oklch(0.22 0.015 264);
+  --ds-ink-muted: oklch(0.46 0.015 264);
+  --ds-ink-subtle: oklch(0.56 0.014 264);
+  --ds-accent: oklch(0.52 0.21 285);
+  --ds-accent-hover: oklch(0.46 0.21 285);
+  --ds-accent-soft: oklch(0.52 0.21 285 / 0.1);
+  --ds-accent-ink: oklch(0.99 0.005 285);
+  --ds-ring: oklch(0.52 0.21 285);
+  --ds-success: oklch(0.52 0.15 155);
+  --ds-warning: oklch(0.65 0.15 70);
+  --ds-danger: oklch(0.52 0.2 25);
+  --ds-danger-ink: oklch(0.99 0.005 25);
+  --ds-overlay: oklch(0.22 0.015 264 / 0.45);
+}
+
+/* No-JS fallback: honour the OS preference when no explicit choice exists. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+
+    --ds-canvas: oklch(0.985 0.003 264);
+    --ds-canvas-2: oklch(0.965 0.005 264);
+    --ds-surface: oklch(1 0 0);
+    --ds-elevated: oklch(0.975 0.004 264);
+    --ds-line: oklch(0.9 0.008 264);
+    --ds-line-strong: oklch(0.82 0.01 264);
+    --ds-ink: oklch(0.22 0.015 264);
+    --ds-ink-muted: oklch(0.46 0.015 264);
+    --ds-ink-subtle: oklch(0.56 0.014 264);
+    --ds-accent: oklch(0.52 0.21 285);
+    --ds-accent-hover: oklch(0.46 0.21 285);
+    --ds-accent-soft: oklch(0.52 0.21 285 / 0.1);
+    --ds-accent-ink: oklch(0.99 0.005 285);
+    --ds-ring: oklch(0.52 0.21 285);
+    --ds-success: oklch(0.52 0.15 155);
+    --ds-warning: oklch(0.65 0.15 70);
+    --ds-danger: oklch(0.52 0.2 25);
+    --ds-danger-ink: oklch(0.99 0.005 25);
+    --ds-overlay: oklch(0.22 0.015 264 / 0.45);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* 3. Tailwind bindings --------------------------------------------- */
+@theme inline {
+  --color-canvas: var(--ds-canvas);
+  --color-canvas-2: var(--ds-canvas-2);
+  --color-surface: var(--ds-surface);
+  --color-elevated: var(--ds-elevated);
+  --color-line: var(--ds-line);
+  --color-line-strong: var(--ds-line-strong);
+  --color-ink: var(--ds-ink);
+  --color-ink-muted: var(--ds-ink-muted);
+  --color-ink-subtle: var(--ds-ink-subtle);
+  --color-accent: var(--ds-accent);
+  --color-accent-hover: var(--ds-accent-hover);
+  --color-accent-soft: var(--ds-accent-soft);
+  --color-accent-ink: var(--ds-accent-ink);
+  --color-ring: var(--ds-ring);
+  --color-success: var(--ds-success);
+  --color-warning: var(--ds-warning);
+  --color-danger: var(--ds-danger);
+  --color-danger-ink: var(--ds-danger-ink);
+  --color-overlay: var(--ds-overlay);
+
+  --font-sans:
+    var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, "SF Mono", Menlo,
+    Consolas, monospace;
+
+  --shadow-glow: 0 10px 40px -12px var(--ds-accent);
+}
+
+/* 4. Base ---------------------------------------------------------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--ds-canvas);
+    color: var(--ds-ink);
+  }
+
+  ::selection {
+    background-color: var(--ds-accent-soft);
+    color: var(--ds-ink);
+  }
+
+  /* One consistent focus treatment for every interactive element, including
+     ones that get no component-level styling. */
+  :where(a[href], button, summary, [role="tab"], [tabindex]):focus-visible {
+    outline: 2px solid var(--ds-ring);
+    outline-offset: 2px;
+  }
+
+  /* Native modal dialog backdrop; `Dialog` uses showModal() for the
+     focus trap and Escape handling that come with it. */
+  dialog::backdrop {
+    background-color: var(--ds-overlay);
+    backdrop-filter: blur(3px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* 5. Utilities ----------------------------------------------------- */
+@utility container-page {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 78rem;
+  padding-inline: 1.25rem;
+
+  @media (min-width: 40rem) {
+    padding-inline: 2rem;
+  }
+  @media (min-width: 80rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+@layer components {
+  /* Keyboard-only escape hatch to the main landmark. */
+  .skip-link {
+    position: fixed;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    z-index: 100;
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius-control);
+    background-color: var(--ds-accent);
+    color: var(--ds-accent-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transform: translateY(-160%);
+    transition: transform 180ms var(--ease-soft);
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+    outline-offset: 3px;
+  }
+
+  /* Slide-over drawer (`components/layout/mobile-drawer.tsx`). The element is
+     positioned by the component; only the entrance is animated, and the global
+     reduced-motion rule neutralises it. */
+  .drawer-panel[open] {
+    animation: drawer-in 220ms var(--ease-soft);
+  }
+
+  @keyframes drawer-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--drawer-shift, 1.5rem));
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+}
+
+/* 6. Landing page motion ------------------------------------------- */
+/* Token-driven aurora backdrop for the hero and the contact card. */
+@utility hero-aurora {
+  background-image:
+    radial-gradient(46rem 26rem at 12% -12%, var(--ds-accent-soft), transparent 68%),
+    radial-gradient(34rem 22rem at 88% -4%, var(--ds-accent-soft), transparent 72%);
+}
+
+/* Entrance animation. `both` keeps the element hidden until the delay elapses,
+   and the global reduced-motion rule collapses it to a single frame. */
+@utility animate-fade-up {
+  animation: fade-up 620ms var(--ease-soft) both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Slow drift for decorative glow layers only. */
+@utility animate-drift {
+  animation: drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(0, -1.5rem, 0) scale(1.06);
+  }
 }
